@@ -52,7 +52,7 @@
     <string name="nav_multiband">Multiband Compressor</string>
     <string name="nav_multiband_summary">Per-frequency dynamic range control</string>
     <string name="nav_convolver">Convolver</string>
-    <string name="nav_convolver_summary">Impulse response filter</string>
+    <string name="nav_convolver_summary">Filtre à réponse impulsionnelle</string>
     <string name="nav_presets">Sound Presets</string>
     <string name="nav_presets_summary">Manage and share audio profiles</string>
     <string name="category_library">Presets &amp; Profiles</string>
