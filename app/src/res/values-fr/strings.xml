@@ -25,7 +25,7 @@
     <string name="status_disabled">Désactivé</string>
     <string name="status_media_only">Mode Médias uniquement</string>
     <string name="status_effects_active">%1$d effets actifs \u2022 gain %2$d%%</string>
-    <string name="status_tap_to_enable">Appuyez sur l\'option Activer AxionFx pour prendre effet</string>
+    <string name="status_tap_to_enable">Appuyez sur l\'option \"Activer AxionFx\" pour prendre effet</string>
     <!-- Master -->
     <string name="category_master">Limiteur de mastering</string>
     <string name="master_enable_title">Activer AxionFx</string>
@@ -50,7 +50,7 @@
     <string name="nav_fir_eq">Égaliseur RIF</string>
     <string name="nav_fir_eq_summary">Égaliseur à phase linéaire 15 bandes</string>
     <string name="nav_multiband">Compresseur multibandes</string>
-    <string name="nav_multiband_summary">Contrôle par fréquence de la plage dynamique</string>
+    <string name="nav_multiband_summary">Contrôle de la plage dynamique par fréquence</string>
     <string name="nav_convolver">Processeur à convolution</string>
     <string name="nav_convolver_summary">Filtre à réponse impulsionnelle</string>
     <string name="nav_presets">Préréglages audio</string>
@@ -152,7 +152,7 @@
     <string name="mcomp_screen_title">Compresseur multibandes</string>
     <string name="mcomp_category">Compresseur multibandes</string>
     <string name="mcomp_enable_title">Activer le Compresseur Multibandes</string>
-    <string name="mcomp_enable_summary">Contrôle par fréquence de la plage dynamique</string>
+    <string name="mcomp_enable_summary">Contrôle de la plage dynamique par fréquence</string>
     <string name="mcomp_threshold_title">Seuil</string>
     <string name="mcomp_threshold_summary">Niveau du début de la compression</string>
     <string name="mcomp_ratio_title">Ratio</string>
@@ -175,7 +175,7 @@
     <string name="exciter_drive_title">Pilotage</string>
     <string name="exciter_drive_summary">Intensité de la saturation harmonique</string>
     <string name="exciter_blend_title">Mélange</string>
-    <string name="exciter_blend_summary">Niveau de mixage harmonique</string>
+    <string name="exciter_blend_summary">Niveau de mixage des harmoniques</string>
     <string name="exciter_freq_title">Fréquence</string>
     <string name="exciter_freq_summary">Limite de la génération harmonique</string>
     <!-- Convolver screen -->
