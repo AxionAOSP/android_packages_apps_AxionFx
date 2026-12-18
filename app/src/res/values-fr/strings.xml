@@ -159,10 +159,10 @@
     <string name="mcomp_ratio_summary">Ratio de compression</string>
     <string name="mcomp_makeup_title">Gain de compensation</string>
     <string name="mcomp_makeup_summary">Gain post-compression</string>
-    <string name="mcomp_band_low">Low</string>
+    <string name="mcomp_band_low">Bas</string>
     <string name="mcomp_band_low_mid">Bas-médiums</string>
     <string name="mcomp_band_high_mid">Médiums-aigus</string>
-    <string name="mcomp_band_high">High</string>
+    <string name="mcomp_band_high">Élevé</string>
     <string name="mcomp_range_low">&lt; 200 Hz</string>
     <string name="mcomp_range_low_mid">200 - 1000 Hz</string>
     <string name="mcomp_range_high_mid">1000 - 5000 Hz</string>
