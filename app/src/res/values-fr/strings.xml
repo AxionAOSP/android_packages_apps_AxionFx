@@ -125,7 +125,7 @@
     <string name="eq_arbitrary_summary">Dessinez une réponse d\'amplitude à 39 bandes, ou importez un fichier AutoEQ comme point de départ</string>
     <string name="eq_magnitude_response">Réponse d\'amplitude</string>
     <string name="eq_db_unit">dB</string>
-    <string name="eq_reset">Reset</string>
+    <string name="eq_reset">Réinitialiser</string>
     <string name="eq_smooth_curve">Lisser la courbe</string>
     <string name="eq_preset_flat">Plat</string>
     <string name="eq_preset_bass_boost">Amplification des basses</string>
@@ -232,7 +232,7 @@
     <string name="power_notice">Le traitement audio utilise des ressources processeur additionnelles lors de la lecture. Désactiver les effets non utilisés pour conserver la batterie.</string>
     <string name="reset_dialog_title">Réinitialiser tous les effets ?</string>
     <string name="reset_dialog_message">Cela restaurera tous les effets audio à leur paramétrage par défaut.</string>
-    <string name="reset_confirm">Reset</string>
+    <string name="reset_confirm">Réinitialiser</string>
     <string name="reset_cancel">Annuler</string>
     <string name="stat_bt_codec">Codec</string>
     <string name="stat_sample_rate">Fréquence d\'échantillonnage</string>
@@ -248,7 +248,7 @@
     <string name="device_profiles_swipe_hint">Balayez entre les sorties, choisissez un préréglage, appuyez sur Appliquer</string>
     <string name="device_profiles_unbound">Pas de préréglage associé</string>
     <string name="device_profiles_set_preset">Définir un préréglage</string>
-    <string name="device_profiles_apply">Apply</string>
+    <string name="device_profiles_apply">Appliquer</string>
     <string name="device_profiles_none_bound">Assignez d\'abord un préréglage</string>
     <string name="device_profiles_pick_title">Préréglage pour %1$s</string>
     <string name="device_cat_speaker">Haut-parleur</string>
