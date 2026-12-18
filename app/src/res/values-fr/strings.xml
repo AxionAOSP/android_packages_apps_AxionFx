@@ -61,7 +61,7 @@
     <string name="bass_boost_title">Amplification des basses</string>
     <string name="bass_boost_summary">Augmenter les basses fréquences</string>
     <string name="bass_mode_title">Mode Basses</string>
-    <string name="bass_mode_natural">Natural</string>
+    <string name="bass_mode_natural">Naturel</string>
     <string name="bass_mode_punch">Impact</string>
     <string name="bass_mode_subwoofer">Subwoofer</string>
     <string name="bass_gain_title">Gain des basses</string>
