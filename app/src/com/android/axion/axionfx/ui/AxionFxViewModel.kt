@@ -66,13 +66,17 @@ class AxionFxViewModel(private val prefs: SharedPreferences) {
     val activeEffectCount: StateFlow<Int> = _activeEffectCount
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key in effectKeys) {
+        if (key == null || key in effectKeys) {
             _activeEffectCount.value = computeActiveEffectCount()
         }
     }
 
     init {
         prefs.registerOnSharedPreferenceChangeListener(prefsListener)
+    }
+
+    fun dispose() {
+        prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
     }
 
     private fun computeActiveEffectCount(): Int =

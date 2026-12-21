@@ -129,6 +129,13 @@ fun DeviceProfilesScreen(viewModel: AxionFxViewModel, onBackClick: () -> Unit) {
             onDismiss = { pickerFor = null },
             onSelect = { token ->
                 DeviceProfileManager.setBinding(prefs, profile, token)
+                if (token != null &&
+                    profile is DeviceProfile.Fixed &&
+                    AxionFxService.autoSwitchEnabledFlow.value &&
+                    profile.category == AxionFxService.currentDeviceCategoryFlow.value
+                ) {
+                    AxionFxService.instance?.applyProfile(profile)
+                }
                 refreshProfiles()
                 pickerFor = null
             },

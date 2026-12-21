@@ -14,11 +14,14 @@ import com.android.axion.axionfx.ui.AxionFxViewModel
 import com.android.axion.axionfx.ui.theme.AxionFxTheme
 
 class AxionFxActivity : ComponentActivity() {
+    private var viewModel: AxionFxViewModel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AxionFxService.start(this)
 
-        val viewModel = AxionFxViewModel(AxionFxService.getPrefs(this))
+        val vm = AxionFxViewModel(AxionFxService.getPrefs(this))
+        viewModel = vm
 
         enableEdgeToEdge()
         setContent {
@@ -27,9 +30,15 @@ class AxionFxActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                 ) {
-                    AxionFxScreen(viewModel = viewModel)
+                    AxionFxScreen(viewModel = vm)
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        viewModel?.dispose()
+        viewModel = null
+        super.onDestroy()
     }
 }

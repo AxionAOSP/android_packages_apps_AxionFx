@@ -39,6 +39,8 @@ import com.android.axion.axionfx.AxionFxController
 import com.android.axion.axionfx.device.DeviceCategory
 import com.android.axion.axionfx.device.DeviceProfile
 import com.android.axion.axionfx.device.DeviceProfileManager
+import com.android.axion.axionfx.domain.EffectDefaults
+import com.android.axion.axionfx.domain.EffectKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -173,21 +175,32 @@ class AxionFxService : Service() {
 
     private fun evaluateRoutingChange() {
         val routed = DeviceCategory.routedOutput(this)
+        val categoryChanged = routed.category != lastAppliedCategory
         _currentDeviceCategory.value = routed.category
         _currentDeviceName.value = routed.deviceName
-        if (!_autoSwitchEnabled.value) return
-        if (routed.category == lastAppliedCategory) return
+        if (!categoryChanged) return
+
+        // Re-bind global session 0 to the newly active AudioFlinger output thread on route change.
+        AxionFxController.reattachSession(0)
+
+        if (!_autoSwitchEnabled.value) {
+            lastAppliedCategory = routed.category
+            restoreSettings()
+            return
+        }
         val profile = DeviceProfile.Fixed(routed.category)
         val token = DeviceProfileManager.getBinding(prefs, profile)
         if (token.isNullOrEmpty()) {
             lastAppliedCategory = routed.category
+            _appliedPresetName.value = null
+            restoreSettings()
             return
         }
         val applied = DeviceProfileManager.applyBinding(this, prefs, profile)
         if (applied) {
-            if (AxionFxController.getMasterEnabled()) restoreSettings()
             lastAppliedCategory = routed.category
             _appliedPresetName.value = DeviceProfileManager.displayName(token)
+            restoreSettings()
             Log.d(TAG, "Auto-switched profile for ${routed.category}")
         }
     }
@@ -196,6 +209,7 @@ class AxionFxService : Service() {
         val token = DeviceProfileManager.getBinding(prefs, profile) ?: return false
         val ok = DeviceProfileManager.applyBinding(this, prefs, profile)
         if (ok) {
+            AxionFxController.attachSession(0)
             restoreSettings()
             _appliedPresetName.value = DeviceProfileManager.displayName(token)
             if (profile is DeviceProfile.Fixed) lastAppliedCategory = profile.category
@@ -204,8 +218,9 @@ class AxionFxService : Service() {
     }
 
     internal fun restoreSettings() {
-        AxionFxController.setOutputGain(prefs.getInt(KEY_OUTPUT_GAIN, 100))
-        AxionFxController.setParameter(0x102, prefs.getInt("output_pan", 0))
+        AxionFxController.attachSession(0)
+        AxionFxController.setOutputGain(prefs.getInt(KEY_OUTPUT_GAIN, EffectDefaults.OUTPUT_GAIN))
+        AxionFxController.setParameter(0x102, prefs.getInt(EffectKeys.OUTPUT_PAN, EffectDefaults.OUTPUT_PAN))
 
         for (i in 0..31) {
             AxionFxController.setArbitraryEqBandLevel(i, prefs.getInt("${KEY_ARBITRARY_EQ_BAND_PREFIX}$i", 0))
@@ -213,70 +228,73 @@ class AxionFxService : Service() {
         for (i in 0..9) {
             AxionFxController.setEqBandLevel(i, prefs.getInt("${KEY_EQ_BAND_PREFIX}$i", 0))
         }
-        AxionFxController.setEqEnabled(prefs.getBoolean(KEY_EQ_ENABLED, false))
+        AxionFxController.setEqEnabled(prefs.getBoolean(KEY_EQ_ENABLED, EffectDefaults.EQ_ENABLED))
 
-        AxionFxController.setBassMode(prefs.getInt(KEY_BASS_MODE, 0))
-        AxionFxController.setBassGain(prefs.getInt(KEY_BASS_GAIN, 0))
-        AxionFxController.setBassEnabled(prefs.getBoolean(KEY_BASS_ENABLED, false))
+        AxionFxController.setBassMode(prefs.getInt(KEY_BASS_MODE, EffectDefaults.BASS_MODE))
+        AxionFxController.setBassGain(prefs.getInt(KEY_BASS_GAIN, EffectDefaults.BASS_GAIN))
+        AxionFxController.setBassEnabled(prefs.getBoolean(KEY_BASS_ENABLED, EffectDefaults.BASS_ENABLED))
 
-        AxionFxController.setWidenerWidth(prefs.getInt(KEY_WIDENER_WIDTH, 100))
-        AxionFxController.setWidenerEnabled(prefs.getBoolean(KEY_WIDENER_ENABLED, false))
+        AxionFxController.setWidenerWidth(prefs.getInt(KEY_WIDENER_WIDTH, EffectDefaults.WIDENER_WIDTH))
+        AxionFxController.setWidenerEnabled(prefs.getBoolean(KEY_WIDENER_ENABLED, EffectDefaults.WIDENER_ENABLED))
 
-        AxionFxController.setParameter(0x501, prefs.getInt("limiter_threshold", -10))
-        AxionFxController.setLimiterEnabled(prefs.getBoolean(KEY_LIMITER_ENABLED, true))
+        AxionFxController.setParameter(0x501, prefs.getInt(EffectKeys.LIMITER_THRESHOLD, EffectDefaults.LIMITER_THRESHOLD))
+        AxionFxController.setLimiterEnabled(prefs.getBoolean(KEY_LIMITER_ENABLED, EffectDefaults.LIMITER_ENABLED))
 
-        AxionFxController.setReverbRoomSize(prefs.getInt(KEY_REVERB_ROOM, 50))
-        AxionFxController.setReverbWet(prefs.getInt(KEY_REVERB_WET, 30))
-        AxionFxController.setReverbEnabled(prefs.getBoolean(KEY_REVERB_ENABLED, false))
+        AxionFxController.setReverbRoomSize(prefs.getInt(KEY_REVERB_ROOM, EffectDefaults.REVERB_ROOM))
+        AxionFxController.setReverbWet(prefs.getInt(KEY_REVERB_WET, EffectDefaults.REVERB_WET))
+        AxionFxController.setReverbEnabled(prefs.getBoolean(KEY_REVERB_ENABLED, EffectDefaults.REVERB_ENABLED))
 
-        AxionFxController.setCompressorEnabled(prefs.getBoolean(KEY_COMPRESSOR_ENABLED, false))
+        AxionFxController.setCompressorEnabled(prefs.getBoolean(KEY_COMPRESSOR_ENABLED, EffectDefaults.COMPRESSOR_ENABLED))
 
-        AxionFxController.setTubeDrive(prefs.getInt(KEY_TUBE_DRIVE, 100))
-        AxionFxController.setTubeMix(prefs.getInt(KEY_TUBE_MIX, 50))
-        AxionFxController.setTubeEnabled(prefs.getBoolean(KEY_TUBE_ENABLED, false))
+        AxionFxController.setTubeDrive(prefs.getInt(KEY_TUBE_DRIVE, EffectDefaults.TUBE_DRIVE))
+        AxionFxController.setTubeMix(prefs.getInt(KEY_TUBE_MIX, EffectDefaults.TUBE_MIX))
+        AxionFxController.setTubeEnabled(prefs.getBoolean(KEY_TUBE_ENABLED, EffectDefaults.TUBE_ENABLED))
 
-        AxionFxController.setAgcEnabled(prefs.getBoolean(KEY_AGC_ENABLED, false))
+        AxionFxController.setAgcEnabled(prefs.getBoolean(KEY_AGC_ENABLED, EffectDefaults.AGC_ENABLED))
 
-        AxionFxController.setCrossfeedLevel(prefs.getInt(KEY_CROSSFEED_LEVEL, 30))
-        AxionFxController.setCrossfeedEnabled(prefs.getBoolean(KEY_CROSSFEED_ENABLED, false))
+        AxionFxController.setCrossfeedLevel(prefs.getInt(KEY_CROSSFEED_LEVEL, EffectDefaults.CROSSFEED_LEVEL))
+        AxionFxController.setCrossfeedEnabled(prefs.getBoolean(KEY_CROSSFEED_ENABLED, EffectDefaults.CROSSFEED_ENABLED))
 
-        AxionFxController.setParameter(0xB01, prefs.getInt("surround_delay", 1200))
-        AxionFxController.setParameter(0xB02, prefs.getInt("surround_width", 60))
-        AxionFxController.setSurroundEnabled(prefs.getBoolean(KEY_SURROUND_ENABLED, false))
+        AxionFxController.setParameter(0xB01, prefs.getInt(EffectKeys.SURROUND_DELAY, EffectDefaults.SURROUND_DELAY))
+        AxionFxController.setParameter(0xB02, prefs.getInt(EffectKeys.SURROUND_WIDTH, EffectDefaults.SURROUND_WIDTH))
+        AxionFxController.setSurroundEnabled(prefs.getBoolean(KEY_SURROUND_ENABLED, EffectDefaults.SURROUND_ENABLED))
 
-        AxionFxController.setExciterDrive(prefs.getInt("exciter_drive", 50))
-        AxionFxController.setExciterBlend(prefs.getInt("exciter_blend", 30))
-        AxionFxController.setExciterFreq(prefs.getInt("exciter_freq", 3000))
-        AxionFxController.setExciterEnabled(prefs.getBoolean("exciter_enabled", false))
+        AxionFxController.setExciterDrive(prefs.getInt(EffectKeys.EXCITER_DRIVE, EffectDefaults.EXCITER_DRIVE))
+        AxionFxController.setExciterBlend(prefs.getInt(EffectKeys.EXCITER_BLEND, EffectDefaults.EXCITER_BLEND))
+        AxionFxController.setExciterFreq(prefs.getInt(EffectKeys.EXCITER_FREQ, EffectDefaults.EXCITER_FREQ))
+        AxionFxController.setExciterEnabled(prefs.getBoolean(EffectKeys.EXCITER_ENABLED, EffectDefaults.EXCITER_ENABLED))
 
         for (i in 0..3) {
-            AxionFxController.setMCompBandThreshold(i, prefs.getInt("mcomp_thresh_$i", -200))
-            AxionFxController.setMCompBandRatio(i, prefs.getInt("mcomp_ratio_$i", 400))
-            AxionFxController.setMCompBandMakeup(i, prefs.getInt("mcomp_makeup_$i", 0))
+            AxionFxController.setMCompBandThreshold(i, prefs.getInt("${EffectKeys.MCOMP_THRESH_PREFIX}$i", EffectDefaults.MCOMP_THRESHOLD))
+            AxionFxController.setMCompBandRatio(i, prefs.getInt("${EffectKeys.MCOMP_RATIO_PREFIX}$i", EffectDefaults.MCOMP_RATIO))
+            AxionFxController.setMCompBandMakeup(i, prefs.getInt("${EffectKeys.MCOMP_MAKEUP_PREFIX}$i", EffectDefaults.MCOMP_MAKEUP))
         }
-        AxionFxController.setMCompEnabled(prefs.getBoolean("mcomp_enabled", false))
+        AxionFxController.setMCompEnabled(prefs.getBoolean(EffectKeys.MCOMP_ENABLED, EffectDefaults.MCOMP_ENABLED))
 
-        for (i in 0..14) {
-            AxionFxController.setFirEqBandGain(i, prefs.getInt("fir_eq_band_$i", 0))
+        for (i in 0..127) {
+            AxionFxController.setFirEqBandGain(i, prefs.getInt("${EffectKeys.FIR_EQ_BAND_PREFIX}$i", 0))
         }
-        AxionFxController.setFirEqEnabled(prefs.getBoolean("fir_eq_enabled", false))
+        AxionFxController.setFirEqEnabled(prefs.getBoolean(EffectKeys.FIR_EQ_ENABLED, EffectDefaults.FIR_EQ_ENABLED))
 
-        AxionFxController.setParameter(0xC01, prefs.getInt("convolver_mix", 100))
-        prefs.getString("convolver_ir_path", null)?.let { path ->
+        AxionFxController.setParameter(0xC01, prefs.getInt(EffectKeys.CONVOLVER_MIX, EffectDefaults.CONVOLVER_MIX))
+        prefs.getString(EffectKeys.CONVOLVER_IR_PATH, null)?.let { path ->
             try {
                 val wavBytes = java.io.File(path).readBytes()
                 AxionFxController.loadConvolverIrData(wavBytes)
             } catch (_: Exception) {}
         }
-        AxionFxController.setConvolverEnabled(prefs.getBoolean("convolver_enabled", false))
+        AxionFxController.setConvolverEnabled(prefs.getBoolean(EffectKeys.CONVOLVER_ENABLED, EffectDefaults.CONVOLVER_ENABLED))
 
-        AxionFxController.setSpatialBlend(prefs.getInt("spatial_blend", 70))
+        AxionFxController.setSpatialWidth(prefs.getInt(EffectKeys.SPATIAL_WIDTH, EffectDefaults.SPATIAL_WIDTH))
+        AxionFxController.setSpatialBlend(prefs.getInt(EffectKeys.SPATIAL_BLEND, EffectDefaults.SPATIAL_BLEND))
         AxionFxController.setParameter(0x1004, prefs.getInt("spatial_hrtf_profile", 0))
-        AxionFxController.setSpatialEnabled(prefs.getBoolean("spatial_enabled", false))
+        AxionFxController.setSpatialEnabled(prefs.getBoolean(EffectKeys.SPATIAL_ENABLED, EffectDefaults.SPATIAL_ENABLED))
 
         val masterEnabled = prefs.getBoolean(KEY_MASTER_ENABLED, true)
         _masterEnabled.value = masterEnabled
+        AxionFxController.setServiceReady(masterEnabled)
         AxionFxController.setMasterEnabled(masterEnabled)
+        _settingsRevision.value = _settingsRevision.value + 1
     }
 
     private fun createNotificationChannel() {
@@ -388,6 +406,9 @@ class AxionFxService : Service() {
 
         private val _chainHealthyFlow = MutableStateFlow(true)
         val chainHealthyFlow: StateFlow<Boolean> = _chainHealthyFlow.asStateFlow()
+
+        private val _settingsRevision = MutableStateFlow(0)
+        val settingsRevisionFlow: StateFlow<Int> = _settingsRevision.asStateFlow()
 
         fun updateMasterEnabledFlow(enabled: Boolean) {
             _masterEnabled.value = enabled

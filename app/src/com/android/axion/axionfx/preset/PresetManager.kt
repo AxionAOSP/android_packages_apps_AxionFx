@@ -116,11 +116,27 @@ object PresetManager {
         Log.d(TAG, "Loaded preset: $name")
     }
 
+    private fun clearEffectKeys(editor: SharedPreferences.Editor) {
+        for (key in PERSISTED_KEYS) {
+            if (key == EffectKeys.MASTER_ENABLED || key == EffectKeys.MEDIA_ONLY) continue
+            editor.remove(key)
+        }
+        editor.remove(EffectKeys.CONVOLVER_IR_NAME)
+        for ((prefix, count) in BAND_KEY_PREFIXES) {
+            for (i in 0 until count) {
+                editor.remove("$prefix$i")
+            }
+        }
+    }
+
     fun loadPresetFromJson(jsonString: String, prefs: SharedPreferences) {
         val json = JSONObject(jsonString)
+        val preserveMaster = prefs.getBoolean(EffectKeys.MASTER_ENABLED, true)
         val editor = prefs.edit()
+        clearEffectKeys(editor)
 
         for (key in json.keys()) {
+            if (key == EffectKeys.MASTER_ENABLED) continue
             when (val value = json.get(key)) {
                 is Boolean -> editor.putBoolean(key, value)
                 is Int -> editor.putInt(key, value)
@@ -129,8 +145,8 @@ object PresetManager {
                 is String -> editor.putString(key, value)
             }
         }
-
-        editor.apply()
+        editor.putBoolean(EffectKeys.MASTER_ENABLED, preserveMaster)
+        editor.commit()
     }
 
     private val BUILTIN_PRESETS = mapOf(
@@ -188,8 +204,9 @@ object PresetManager {
 
     fun loadBuiltinPreset(name: String, prefs: SharedPreferences) {
         val preset = BUILTIN_PRESETS[name] ?: return
+        val preserveMaster = prefs.getBoolean(EffectKeys.MASTER_ENABLED, true)
         val editor = prefs.edit()
-        editor.clear()
+        clearEffectKeys(editor)
         for ((key, value) in preset) {
             when (value) {
                 is Boolean -> editor.putBoolean(key, value)
@@ -197,8 +214,8 @@ object PresetManager {
                 is String -> editor.putString(key, value)
             }
         }
-        editor.putBoolean(EffectKeys.MASTER_ENABLED, true)
-        editor.apply()
+        editor.putBoolean(EffectKeys.MASTER_ENABLED, preserveMaster)
+        editor.commit()
         Log.d(TAG, "Loaded builtin preset: $name")
     }
 

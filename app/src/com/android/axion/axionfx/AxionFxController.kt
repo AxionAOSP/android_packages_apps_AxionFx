@@ -29,13 +29,14 @@ object AxionFxController {
     val EFFECT_TYPE_UUID: UUID = UUID.fromString("5867be72-4060-4c55-a378-c1cdef3e1353")
     val EFFECT_IMPL_UUID: UUID = UUID.fromString("f35cb927-a887-4f3d-847f-770634486d53")
 
+    private val sessionsLock = Any()
     private val sessions = mutableMapOf<Int, AudioEffect>()
 
-    fun getSessionId(): Int = sessions.keys.firstOrNull() ?: -1
+    fun getSessionId(): Int = synchronized(sessionsLock) { sessions.keys.firstOrNull() ?: -1 }
 
-    fun attachSession(sessionId: Int): Boolean {
+    fun attachSession(sessionId: Int): Boolean = synchronized(sessionsLock) {
         if (sessions.containsKey(sessionId)) return true
-        return try {
+        try {
             val effect = AudioEffect(EFFECT_TYPE_UUID, EFFECT_IMPL_UUID, 0, sessionId)
             effect.enabled = true
             sessions[sessionId] = effect
@@ -47,7 +48,28 @@ object AxionFxController {
         }
     }
 
-    fun detachSession(sessionId: Int) {
+    fun reattachSession(sessionId: Int): Boolean = synchronized(sessionsLock) {
+        sessions.remove(sessionId)?.let { oldEffect ->
+            try {
+                oldEffect.enabled = false
+                oldEffect.release()
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed releasing old session $sessionId during reattach", e)
+            }
+        }
+        try {
+            val effect = AudioEffect(EFFECT_TYPE_UUID, EFFECT_IMPL_UUID, 0, sessionId)
+            effect.enabled = true
+            sessions[sessionId] = effect
+            Log.d(TAG, "Reattached to session $sessionId")
+            true
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to reattach session $sessionId", e)
+            false
+        }
+    }
+
+    fun detachSession(sessionId: Int) = synchronized(sessionsLock) {
         sessions.remove(sessionId)?.let { effect ->
             try {
                 effect.enabled = false
@@ -65,20 +87,22 @@ object AxionFxController {
         val valueBytes = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder())
             .putInt(value).array()
 
-        sessions.values.forEach { effect ->
-            try {
-                if (!effect.enabled) effect.enabled = true
-                val status = effect.setParameter(paramBytes, valueBytes)
-                Log.d(TAG, "setParam 0x${paramId.toString(16)}=$value status=$status")
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to set param 0x${paramId.toString(16)}=$value", e)
+        synchronized(sessionsLock) {
+            sessions.values.forEach { effect ->
+                try {
+                    if (!effect.enabled) effect.enabled = true
+                    val status = effect.setParameter(paramBytes, valueBytes)
+                    Log.d(TAG, "setParam 0x${paramId.toString(16)}=$value status=$status")
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to set param 0x${paramId.toString(16)}=$value", e)
+                }
             }
         }
     }
 
-    fun getParameter(paramId: Int): Int {
+    fun getParameter(paramId: Int): Int = synchronized(sessionsLock) {
         val session = sessions.values.firstOrNull() ?: return 0
-        return try {
+        try {
             val paramBytes = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder())
                 .putInt(paramId).array()
             val valueBytes = ByteArray(4)
@@ -139,12 +163,14 @@ object AxionFxController {
 
     fun loadConvolverIrData(wavBytes: ByteArray) {
         val paramBytes = ByteBuffer.allocate(4).order(ByteOrder.nativeOrder()).putInt(0xC03).array()
-        sessions.values.forEach { effect ->
-            try {
-                effect.setParameter(paramBytes, wavBytes)
-                Log.d(TAG, "loadConvolverIrData: ${wavBytes.size} bytes")
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to load IR data: ${wavBytes.size} bytes", e)
+        synchronized(sessionsLock) {
+            sessions.values.forEach { effect ->
+                try {
+                    effect.setParameter(paramBytes, wavBytes)
+                    Log.d(TAG, "loadConvolverIrData: ${wavBytes.size} bytes")
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to load IR data: ${wavBytes.size} bytes", e)
+                }
             }
         }
     }
@@ -176,9 +202,9 @@ object AxionFxController {
     fun setSpatialWidth(percent: Int) = setParameter(0x1001, percent)
     fun setSpatialBlend(percent: Int) = setParameter(0x1003, percent)
 
-    fun releaseAll() {
+    fun releaseAll() = synchronized(sessionsLock) {
         sessions.keys.toList().forEach { detachSession(it) }
     }
 
-    fun hasActiveSessions(): Boolean = sessions.isNotEmpty()
+    fun hasActiveSessions(): Boolean = synchronized(sessionsLock) { sessions.isNotEmpty() }
 }

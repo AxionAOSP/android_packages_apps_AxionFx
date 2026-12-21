@@ -136,6 +136,40 @@ fun DashboardScreen(
     var convolverEnabled by remember { mutableStateOf(viewModel.loadBoolean(EffectKeys.CONVOLVER_ENABLED, EffectDefaults.CONVOLVER_ENABLED)) }
     var exciterEnabled by remember { mutableStateOf(viewModel.loadBoolean(EffectKeys.EXCITER_ENABLED, EffectDefaults.EXCITER_ENABLED)) }
 
+    val settingsRevision by AxionFxService.settingsRevisionFlow.collectAsState()
+    LaunchedEffect(settingsRevision) {
+        outputGain = viewModel.loadInt(EffectKeys.OUTPUT_GAIN, EffectDefaults.OUTPUT_GAIN).toFloat()
+        outputPan = viewModel.loadInt(EffectKeys.OUTPUT_PAN, EffectDefaults.OUTPUT_PAN).toFloat()
+        bassEnabled = viewModel.loadBoolean(EffectKeys.BASS_ENABLED, EffectDefaults.BASS_ENABLED)
+        bassMode = viewModel.loadInt(EffectKeys.BASS_MODE, EffectDefaults.BASS_MODE)
+        bassGain = viewModel.loadInt(EffectKeys.BASS_GAIN, EffectDefaults.BASS_GAIN).toFloat()
+        widenerEnabled = viewModel.loadBoolean(EffectKeys.WIDENER_ENABLED, EffectDefaults.WIDENER_ENABLED)
+        widenerWidth = viewModel.loadInt(EffectKeys.WIDENER_WIDTH, EffectDefaults.WIDENER_WIDTH).toFloat()
+        reverbEnabled = viewModel.loadBoolean(EffectKeys.REVERB_ENABLED, EffectDefaults.REVERB_ENABLED)
+        reverbWet = viewModel.loadInt(EffectKeys.REVERB_WET, EffectDefaults.REVERB_WET).toFloat()
+        reverbRoomSize = viewModel.loadInt(EffectKeys.REVERB_ROOM, EffectDefaults.REVERB_ROOM).toFloat()
+        compressorEnabled = viewModel.loadBoolean(EffectKeys.COMPRESSOR_ENABLED, EffectDefaults.COMPRESSOR_ENABLED)
+        tubeEnabled = viewModel.loadBoolean(EffectKeys.TUBE_ENABLED, EffectDefaults.TUBE_ENABLED)
+        tubeDrive = viewModel.loadInt(EffectKeys.TUBE_DRIVE, EffectDefaults.TUBE_DRIVE).toFloat()
+        tubeMix = viewModel.loadInt(EffectKeys.TUBE_MIX, EffectDefaults.TUBE_MIX).toFloat()
+        agcEnabled = viewModel.loadBoolean(EffectKeys.AGC_ENABLED, EffectDefaults.AGC_ENABLED)
+        crossfeedEnabled = viewModel.loadBoolean(EffectKeys.CROSSFEED_ENABLED, EffectDefaults.CROSSFEED_ENABLED)
+        crossfeedLevel = viewModel.loadInt(EffectKeys.CROSSFEED_LEVEL, EffectDefaults.CROSSFEED_LEVEL).toFloat()
+        surroundEnabled = viewModel.loadBoolean(EffectKeys.SURROUND_ENABLED, EffectDefaults.SURROUND_ENABLED)
+        surroundDelay = viewModel.loadInt(EffectKeys.SURROUND_DELAY, EffectDefaults.SURROUND_DELAY).toFloat()
+        surroundWidth = viewModel.loadInt(EffectKeys.SURROUND_WIDTH, EffectDefaults.SURROUND_WIDTH).toFloat()
+        spatialEnabled = viewModel.loadBoolean(EffectKeys.SPATIAL_ENABLED, EffectDefaults.SPATIAL_ENABLED)
+        spatialWidth = viewModel.loadInt(EffectKeys.SPATIAL_WIDTH, EffectDefaults.SPATIAL_WIDTH).toFloat()
+        spatialBlend = viewModel.loadInt(EffectKeys.SPATIAL_BLEND, EffectDefaults.SPATIAL_BLEND).toFloat()
+        limiterEnabled = viewModel.loadBoolean(EffectKeys.LIMITER_ENABLED, EffectDefaults.LIMITER_ENABLED)
+        limiterThreshold = viewModel.loadInt(EffectKeys.LIMITER_THRESHOLD, EffectDefaults.LIMITER_THRESHOLD).toFloat()
+        equalizerEnabled = viewModel.loadBoolean(EffectKeys.EQ_ENABLED, EffectDefaults.EQ_ENABLED)
+        firEqualizerEnabled = viewModel.loadBoolean(EffectKeys.FIR_EQ_ENABLED, EffectDefaults.FIR_EQ_ENABLED)
+        multiBandCompressorEnabled = viewModel.loadBoolean(EffectKeys.MCOMP_ENABLED, EffectDefaults.MCOMP_ENABLED)
+        convolverEnabled = viewModel.loadBoolean(EffectKeys.CONVOLVER_ENABLED, EffectDefaults.CONVOLVER_ENABLED)
+        exciterEnabled = viewModel.loadBoolean(EffectKeys.EXCITER_ENABLED, EffectDefaults.EXCITER_ENABLED)
+    }
+
     val activeCount by viewModel.activeEffectCount.collectAsState()
     val isActive = masterEnabled
 
