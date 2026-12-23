@@ -16,7 +16,7 @@
 -->
 <resources>
     <string name="app_name">AxionFx</string>
-    <string name="mode_off">Désactivées</string>
+    <string name="mode_off">Désactivé</string>
     <string name="mode_on">Toujours actif</string>
     <string name="mode_media">Médias uniquement</string>
     <!-- Status -->
@@ -216,7 +216,7 @@
     <string name="presets_save_label">Nom du préréglage</string>
     <string name="presets_save_success">Préréglage \'%1$s\' enregistré</string>
     <string name="presets_confirm_delete">Supprimer</string>
-    <string name="presets_confirm_rename">Rename</string>
+    <string name="presets_confirm_rename">Renommer</string>
     <string name="presets_confirm_save">Sauvegarder</string>
     <string name="presets_confirm_cancel">Annuler</string>
     <string name="presets_share_subject">Préréglage AxionFX: %1$s</string>
